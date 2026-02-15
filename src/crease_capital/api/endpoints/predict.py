@@ -5,7 +5,7 @@ Prediction endpoint.
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from vibe_coding.utils.logging import logger
+from crease_capital.utils.logging import logger
 
 router = APIRouter()
 

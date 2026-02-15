@@ -2,7 +2,7 @@
 Script to train the model.
 """
 
-from vibe_coding.utils.logging import logger
+from crease_capital.utils.logging import logger
 
 
 def main():

@@ -12,8 +12,8 @@ This runbook documents how to operate and troubleshoot the **Vibe Coding Data Sc
 ## Monitoring
 
 - **CI Pipeline:** GitHub Actions workflow `.github/workflows/ci.yml` runs linting, security scans, and tests on every push/PR. Treat red builds as the primary health signal while the template is being tailored.
-- **Prefect Flows (local):** When running `prefect server start`, use Prefect Orion UI (default `http://127.0.0.1:4200`) to inspect flow runs from `src/vibe_coding/flows/`.
-- **Structured Logs:** Application scripts use `vibe_coding.utils.logging` which logs to stdout with timestamps and module names. Redirect output to files during longer runs for later analysis.
+- **Prefect Flows (local):** When running `prefect server start`, use Prefect Orion UI (default `http://127.0.0.1:4200`) to inspect flow runs from `src/crease_capital/flows/`.
+- **Structured Logs:** Application scripts use `crease_capital.utils.logging` which logs to stdout with timestamps and module names. Redirect output to files during longer runs for later analysis.
 
 ## Common Issues & Troubleshooting
 
@@ -38,7 +38,7 @@ Re-run `uv sync` after environment correction. Consult `pyproject.toml` to confi
 **Troubleshooting Steps:**
 1. Ensure `prefect server start` is running in a separate terminal.
 2. Export `PREFECT_API_URL=http://127.0.0.1:4200/api`.
-3. Rerun `python src/vibe_coding/flows/example_flow.py`.
+3. Rerun `python src/crease_capital/flows/example_flow.py`.
 
 **Resolution:**
 Restart the Prefect server and flow once configuration variables are set. Document any persistent errors in `docs/knowledge_base.md`.

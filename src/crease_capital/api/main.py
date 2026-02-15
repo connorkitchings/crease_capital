@@ -4,8 +4,8 @@ Main API file.
 
 from fastapi import FastAPI
 
-from vibe_coding.api.endpoints import predict
-from vibe_coding.core.config import settings
+from crease_capital.api.endpoints import predict
+from crease_capital.core.config import settings
 
 app = FastAPI(title=settings.PROJECT_NAME)
 

@@ -1,6 +1,6 @@
-# Implementation Schedule — {{PROJECT_NAME}}
+# Implementation Schedule — Crease Capital
 
-This implementation schedule outlines a structured, week-by-week plan to deliver **{{PROJECT_NAME}}**, a {{TYPE}} project, over approximately **{{DURATION_WEEKS}}**. It assumes a repo-first workflow with AI-assisted development, a small team shaped as **{{TEAM_SIZE_AND_ROLES}}**, and dependencies such as **{{DEPENDENCIES}}** being available on time. Treat this as a living document: update tasks, owners, and dates as the project evolves, and use session logs to capture decisions and deviations from plan.
+This implementation schedule outlines a structured, week-by-week plan to deliver **Crease Capital**, an NHL betting analytics project. It assumes a repo-first workflow with AI-assisted development and should be treated as a living document: update tasks, owners, and dates as execution progresses.
 
 **Status Legend:** ☐ Not Started · ▶ In Progress · ✅ Done · ⚠ Risk/Blocked
 
@@ -15,7 +15,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | Week   | Track     | Task                                                            | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|-----------|-----------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
 | Week 1 | DevEx/CI  | Initialize repo structure and configure basic branching model    | Connor Kitchings       | Repo with base folders and initial CI config committed       | [DoD: Setup]          | ✅ Done       | Base scaffold in place; branch strategy captured in docs     |
-| Week 1 | Docs      | Create front-door docs (README, [Project Brief](./project_brief.md))             | Connor Kitchings       | `README.md` + `docs/project_brief.md` updated for template    | [DoD: Docs]           | ✅ Done       | Project brief completed 2025-11-05                           |
+| Week 1 | Docs      | Create front-door docs (README, [Project Brief](./project_brief.md))             | Connor Kitchings       | `README.md` + project brief aligned to Crease Capital vision  | [DoD: Docs]           | ✅ Done       | Rebranded README completed 2026-02-15                        |
 | Week 1 | Discovery | Clarify problem statement, scope, and non-goals                 | Connor Kitchings       | Updated project brief & charter capturing scope/non-goals    | [DoD: Scope]          | ✅ Done       | See `docs/project_brief.md` & `docs/project_charter.md`       |
 | Week 1 | DevEx/CI  | Set up dev environment and CI stub (lint/test placeholder)      | DevEx Guild            | CI job that runs basic checks on push                        | [DoD: Testing]        | ▶ In Progress | `.github/workflows/ci.yml` ready; validate on next pipeline   |
 | Week 1 | DataOps   | Validate access to core dependencies (APIs, datasets, secrets)   | DataOps Working Group  | “Access check” notebook/log with pass/fail status            | [DoD: Dependencies]   | ☐ Not Started | Pending dependency inventory from stakeholders               |
@@ -135,6 +135,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | Date       | Change                          | Reason                                  | Owner        |
 |------------|---------------------------------|-----------------------------------------|-------------|
 | 2025-01-01 | Initial implementation schedule | Create baseline plan for the project    | Project Lead |
+| 2026-02-15 | Crease Capital bootstrap update | Shifted repository from template to NHL market-intelligence scope | Connor Kitchings |
 
 > Add a new row whenever you significantly shift scope, dates, or milestones.
 
@@ -154,13 +155,14 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 
 ### In Progress
 
-- Initialize repo structure and CI stub (Week 1).  
-- Define problem statement, scope, and non-goals.  
-- Validate access to core dependencies (APIs, datasets, secrets).
+- Validate access to core dependencies (Odds API, splits sources, Postgres credentials).
+- Define `line_snapshots` DDL and first migration.
+- Implement first polling pass for NHL moneyline and puck line.
 
 ### Done
 
 - Implementation schedule drafted and committed to `docs/implementation_schedule.md`.
+- Repository bootstrapped to Crease Capital branding and NHL data vision.
 
 ---
 

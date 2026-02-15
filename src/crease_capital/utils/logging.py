@@ -4,7 +4,7 @@ Logging configuration.
 
 import logging
 
-from vibe_coding.core.config import settings
+from crease_capital.core.config import settings
 
 # Create a logger
 logger = logging.getLogger(settings.PROJECT_NAME)

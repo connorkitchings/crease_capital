@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     """
 
     # Example setting
-    PROJECT_NAME: str = "Vibe Coding Data Science Template"
+    PROJECT_NAME: str = "Crease Capital: Sharp NHL Market Intelligence"
 
 
 settings = Settings()

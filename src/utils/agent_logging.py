@@ -1,5 +1,5 @@
 """
-Structured Logging for Vibe Coding
+Structured Logging for Crease Capital
 ==================================
 This module provides a logger that outputs structured logs (Key=Value or JSON)
 optimized for AI Agents to parse.

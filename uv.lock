@@ -4647,7 +4647,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vibe-coding-template"
+name = "crease_capital"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

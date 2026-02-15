@@ -4,7 +4,7 @@ Test cases for the API endpoints.
 
 from fastapi.testclient import TestClient
 
-from vibe_coding.api.main import app
+from crease_capital.api.main import app
 
 client = TestClient(app)
 

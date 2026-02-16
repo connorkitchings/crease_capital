@@ -67,6 +67,9 @@ uv run scripts/ingest_odds.py
 # 2) Enrich latest snapshots with Covers ticket/handle splits
 uv run scripts/ingest_splits.py
 
+# Optional: emit structured ingestion diagnostics for pilot tracking
+uv run scripts/ingest_splits.py --dry-run --report-json artifacts/splits_run.json
+
 # 3) Detect candidate RLM signals
 uv run scripts/detect_signals.py
 
@@ -75,6 +78,9 @@ uv run scripts/fetch_results.py --days 7 --finished-only
 
 # 5) Evaluate win rate and ROI for resolved signals
 uv run scripts/backtest_signals.py --days 28
+
+# Optional: quantify split enrichment coverage on latest rows
+uv run scripts/report_split_coverage.py --days 7
 ```
 
 ## Environment Variables

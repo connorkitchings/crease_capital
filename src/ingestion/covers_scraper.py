@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import Any, Dict, Iterable, Iterator, List, Optional
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 import httpx
 
@@ -49,6 +49,21 @@ class MatchupReference:
     game_id: str
     home_team: str
     away_team: str
+
+
+@dataclass(frozen=True)
+class CoversScrapeDiagnostics:
+    """Diagnostics emitted for one Covers scraping run."""
+
+    source: str = "none"
+    next_data_splits: int = 0
+    matchup_refs_found: int = 0
+    consensus_pages_fetched: int = 0
+    consensus_splits_parsed: int = 0
+    no_consensus_pages: int = 0
+    parse_failures: int = 0
+    http_failures: int = 0
+    skipped_by_date: int = 0
 
 
 class CoversScraper:
@@ -108,6 +123,13 @@ class CoversScraper:
 
     def get_game_splits(self, date: Optional[datetime] = None) -> List[CoversGameSplit]:
         """Fetch Covers NHL odds page and parse game-level split percentages."""
+        splits, _ = self.get_game_splits_with_diagnostics(date=date)
+        return splits
+
+    def get_game_splits_with_diagnostics(
+        self, date: Optional[datetime] = None
+    ) -> Tuple[List[CoversGameSplit], CoversScrapeDiagnostics]:
+        """Fetch splits and return parse diagnostics for pilot monitoring."""
         params: Dict[str, str] = {}
         if date:
             params["date"] = date.strftime("%Y-%m-%d")
@@ -124,10 +146,15 @@ class CoversScraper:
                 "No __NEXT_DATA__ split payload found. "
                 "Falling back to matchups consensus pages."
             )
-            splits = self._fetch_matchup_consensus_splits(date=date)
+            splits, diagnostics = self._fetch_matchup_consensus_splits(date=date)
+        else:
+            diagnostics = CoversScrapeDiagnostics(
+                source="next_data",
+                next_data_splits=len(splits),
+            )
 
         logger.info("Parsed %s game splits from Covers", len(splits))
-        return splits
+        return splits, diagnostics
 
     def parse_splits_from_html(self, html: str) -> List[CoversGameSplit]:
         """Parse Covers splits from raw page HTML."""
@@ -252,7 +279,7 @@ class CoversScraper:
 
     def _fetch_matchup_consensus_splits(
         self, date: Optional[datetime] = None
-    ) -> List[CoversGameSplit]:
+    ) -> Tuple[List[CoversGameSplit], CoversScrapeDiagnostics]:
         try:
             response = self.client.get(self.COVERS_MATCHUPS_URL)
             response.raise_for_status()
@@ -262,21 +289,39 @@ class CoversScraper:
             ) from exc
 
         refs = self.parse_matchup_references_from_html(response.text)
+        diagnostics = CoversScrapeDiagnostics(
+            source="matchups_fallback",
+            matchup_refs_found=len(refs),
+        )
         if not refs:
-            return []
+            return [], diagnostics
 
         splits: List[CoversGameSplit] = []
         seen = set()
+        consensus_pages_fetched = 0
+        no_consensus_pages = 0
+        parse_failures = 0
+        http_failures = 0
+        skipped_by_date = 0
 
         for idx, ref in enumerate(refs):
             if idx > 0 and settings.covers_rate_limit_seconds > 0:
                 time.sleep(settings.covers_rate_limit_seconds)
 
-            split = self._fetch_consensus_split_for_matchup(ref)
+            split, reason = self._fetch_consensus_split_for_matchup(ref)
+            if reason in {"ok", "no_consensus", "parse_failed"}:
+                consensus_pages_fetched += 1
+            if reason == "no_consensus":
+                no_consensus_pages += 1
+            elif reason == "parse_failed":
+                parse_failures += 1
+            elif reason == "http_error":
+                http_failures += 1
             if not split:
                 continue
 
             if date and split.game_date and split.game_date.date() != date.date():
+                skipped_by_date += 1
                 continue
 
             dedupe_key = (
@@ -293,11 +338,21 @@ class CoversScraper:
             seen.add(dedupe_key)
             splits.append(split)
 
-        return splits
+        diagnostics = CoversScrapeDiagnostics(
+            source="matchups_fallback",
+            matchup_refs_found=len(refs),
+            consensus_pages_fetched=consensus_pages_fetched,
+            consensus_splits_parsed=len(splits),
+            no_consensus_pages=no_consensus_pages,
+            parse_failures=parse_failures,
+            http_failures=http_failures,
+            skipped_by_date=skipped_by_date,
+        )
+        return splits, diagnostics
 
     def _fetch_consensus_split_for_matchup(
         self, matchup_ref: MatchupReference
-    ) -> Optional[CoversGameSplit]:
+    ) -> Tuple[Optional[CoversGameSplit], str]:
         try:
             response = self.client.get(
                 self.COVERS_CONSENSUS_DETAILS_URL,
@@ -308,14 +363,19 @@ class CoversScraper:
             logger.warning(
                 "Failed to fetch consensus details for gameId=%s", matchup_ref.game_id
             )
-            return None
+            return None, "http_error"
 
-        return self.parse_consensus_detail_from_html(
+        split = self.parse_consensus_detail_from_html(
             response.text,
             home_team=matchup_ref.home_team,
             away_team=matchup_ref.away_team,
             fallback_source_ref=f"gameId={matchup_ref.game_id}",
         )
+        if split:
+            return split, "ok"
+        if self._NO_CONSENSUS_MSG in response.text:
+            return None, "no_consensus"
+        return None, "parse_failed"
 
     def _extract_next_data(self, html: str) -> Optional[Dict[str, Any]]:
         match = self._NEXT_DATA_RE.search(html)

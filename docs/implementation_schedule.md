@@ -53,7 +53,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | Week   | Track     | Task                                                            | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|-----------|-----------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
 | Week 4 | App/UI    | Create CLI or UI stub to expose core functionality              | Frontend / App         | Minimal CLI commands or UI screen wired to sample data        | [DoD: UX]             | ☐ Not Started | Focus on clarity over polish             |
-| Week 4 | App/UI    | Wire live pipeline/logic into CLI/UI (happy-path only)          | Frontend / Backend     | End-to-end flow from input to output in dev environment      | [DoD: Integration]    | ▶ In Progress | Covers consensus fallback parser implemented; awaiting live split availability for pilot metrics |
+| Week 4 | App/UI    | Wire live pipeline/logic into CLI/UI (happy-path only)          | Frontend / Backend     | End-to-end flow from input to output in dev environment      | [DoD: Integration]    | ▶ In Progress | Added split-ingestion diagnostics JSON + coverage reporting script; still awaiting stable live consensus windows for pilot metrics |
 | Week 4 | DevEx/CI  | Externalize configuration (env files, config layer)             | DevEx/CI               | Config pattern documented and used by ingestion & logic      | [DoD: Config]         | ☐ Not Started | Avoid secrets in code                    |
 | Week 4 | DevEx/CI  | Implement basic artifact/versioning approach                    | DevEx/CI               | Strategy for tagging releases/artifacts documented            | [DoD: Release Ready]  | ☐ Not Started | Reuse org standards if available         |
 | Week 4 | Docs      | Close loop with session log (UI/product decisions, UX notes)    | Docs / PM              | Week 4 session log entry with links to UI/CLI screenshots    | [DoD: Session Log]    | ☐ Not Started | Capture feedback from early testers      |
@@ -64,7 +64,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 
 | Week   | Track     | Task                                                            | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|-----------|-----------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
-| Week 5 | DevEx/CI  | Expand automated test coverage (unit + key integration paths)   | DevEx/CI               | Test suite covering critical paths with pass/fail indicators | [DoD: Testing]        | ▶ In Progress | Added tests for Covers parser, matchup-consensus fallback, and outcome metrics |
+| Week 5 | DevEx/CI  | Expand automated test coverage (unit + key integration paths)   | DevEx/CI               | Test suite covering critical paths with pass/fail indicators | [DoD: Testing]        | ▶ In Progress | Added tests for Covers parser, matchup-consensus fallback, diagnostics metrics, and split coverage reporting |
 | Week 5 | DevEx/CI  | Add monitoring / alert hooks for critical failures              | DevEx/CI               | Monitoring/alerts defined for key jobs or endpoints          | [DoD: Monitoring]     | ☐ Not Started | Integrate with existing tooling          |
 | Week 5 | Modeling  | Run performance/latency pass and optimize bottlenecks           | Modeler / Backend      | Summary of perf issues + implemented fixes                   | [DoD: Performance]    | ☐ Not Started | Include before/after metrics             |
 | Week 5 | Docs      | Complete security/privacy checklist first pass                  | Docs / PM              | Checklist doc with status of each control                    | [DoD: Security]       | ☐ Not Started | Coordinate with org security guidelines  |
@@ -139,6 +139,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | 2026-02-16 | Week 2 DataOps pipeline complete | Implemented ingestion, database schema, validation, and documentation | Connor Kitchings |
 | 2026-02-16 | End-to-end signal validation started | Added Covers splits ingestion path and outcome-aware backtesting metrics | Connor Kitchings |
 | 2026-02-16 | Covers fallback parsing hardened | Added matchups/consensus fallback with redirect handling and parser tests for current Covers behavior | Connor Kitchings |
+| 2026-02-16 | Pilot reliability instrumentation added | Added structured ingest diagnostics, match-rate guardrails, and split coverage reporting to monitor consensus availability windows | Connor Kitchings |
 
 > Add a new row whenever you significantly shift scope, dates, or milestones.
 
@@ -159,7 +160,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 ### In Progress
 
 - Run repeated pilot cycles of odds + splits ingestion for a 2-4 week window.
-- Validate team/date matching coverage between Covers splits and line snapshots.
+- Validate team/date matching coverage between Covers splits and line snapshots using `scripts/report_split_coverage.py`.
 - Collect first resolved signal metrics (win rate and ROI).
 
 ### Done

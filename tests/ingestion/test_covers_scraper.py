@@ -219,3 +219,111 @@ def test_get_game_splits_falls_back_to_matchups_consensus(monkeypatch):
     assert split.home_handle_pct == Decimal("59")
     assert split.away_handle_pct == Decimal("41")
     assert split.source_ref == "e2ee1872-aca1-4cdb-a429-b31c0115ba43"
+
+
+def test_get_game_splits_with_diagnostics_reports_next_data_source():
+    html = """
+    <html>
+      <body>
+        <script id="__NEXT_DATA__" type="application/json">
+          {
+            "props": {
+              "pageProps": {
+                "games": [
+                  {
+                    "id": "game-001",
+                    "homeTeam": {"name": "Boston Bruins"},
+                    "awayTeam": {"name": "NY Rangers"},
+                    "homeTicketsPct": 38,
+                    "homeHandlePct": 61,
+                    "awayTicketsPct": 62,
+                    "awayHandlePct": 39
+                  }
+                ]
+              }
+            }
+          }
+        </script>
+      </body>
+    </html>
+    """
+
+    class FakeResponse:
+        def __init__(self, text: str):
+            self.text = text
+
+        def raise_for_status(self) -> None:
+            return None
+
+    class FakeClient:
+        def get(self, url, params=None):
+            assert url == CoversScraper.COVERS_ODDS_URL
+            return FakeResponse(html)
+
+    scraper = CoversScraper()
+    scraper.client = FakeClient()
+
+    splits, diagnostics = scraper.get_game_splits_with_diagnostics()
+
+    assert len(splits) == 1
+    assert diagnostics.source == "next_data"
+    assert diagnostics.next_data_splits == 1
+    assert diagnostics.matchup_refs_found == 0
+    assert diagnostics.no_consensus_pages == 0
+
+
+def test_get_game_splits_with_diagnostics_tracks_no_consensus_pages(monkeypatch):
+    class FakeResponse:
+        def __init__(self, text: str, status_code: int = 200):
+            self.text = text
+            self.status_code = status_code
+            self.request = httpx.Request("GET", "https://example.com")
+
+        def raise_for_status(self) -> None:
+            if self.status_code >= 400:
+                raise httpx.HTTPStatusError(
+                    "request failed",
+                    request=self.request,
+                    response=httpx.Response(self.status_code, request=self.request),
+                )
+
+    class FakeClient:
+        def get(self, url, params=None):
+            if url == CoversScraper.COVERS_ODDS_URL:
+                return FakeResponse("<html><body>No next data payload</body></html>")
+            if url == CoversScraper.COVERS_MATCHUPS_URL:
+                return FakeResponse(
+                    """
+                    <article id="nhl-361405">
+                      <strong>NY Rangers @ Boston Bruins</strong>
+                    </article>
+                    """
+                )
+            if url == CoversScraper.COVERS_CONSENSUS_DETAILS_URL and params == {
+                "gameId": "361405"
+            }:
+                return FakeResponse(
+                    """
+                    <div class="covers-CoversConsensus-detailsVisitorLogo">
+                      <span>0%</span>
+                    </div>
+                    <div class="covers-CoversConsensus-detailsHomeLogo">
+                      <span>0%</span>
+                    </div>
+                    <p>No Consensus data was available for this competition.</p>
+                    """
+                )
+            raise AssertionError(f"Unexpected request: url={url}, params={params}")
+
+    scraper = CoversScraper()
+    scraper.client = FakeClient()
+    monkeypatch.setattr(settings, "covers_rate_limit_seconds", 0, raising=False)
+
+    splits, diagnostics = scraper.get_game_splits_with_diagnostics()
+
+    assert splits == []
+    assert diagnostics.source == "matchups_fallback"
+    assert diagnostics.matchup_refs_found == 1
+    assert diagnostics.consensus_pages_fetched == 1
+    assert diagnostics.no_consensus_pages == 1
+    assert diagnostics.consensus_splits_parsed == 0

@@ -208,6 +208,7 @@ def get_ev_analytics_splits(game_id):
 **Use Covers scraping**:
 - Implement scraper in `src/ingestion/covers_scraper.py`
 - Run `uv run scripts/ingest_splits.py` to enrich latest `line_snapshots`
+- Run repeated dry-run checks with diagnostics to monitor consensus availability windows
 - Cache results aggressively
 - Monitor for failures
 - Document legal limitations
@@ -216,8 +217,8 @@ def get_ev_analytics_splits(game_id):
 ```bash
 # .env
 COVERS_ENABLED=true
-COVERS_RATE_LIMIT=6  # seconds between requests
-COVERS_CACHE_TTL=300  # 5 minutes
+COVERS_RATE_LIMIT_SECONDS=6  # seconds between requests
+COVERS_TIMEOUT=30            # Covers request timeout
 ```
 
 ### Phase 2: Production (Before Week 6)
@@ -243,9 +244,24 @@ COVERS_CACHE_TTL=300  # 5 minutes
 
 ## Next Steps
 
-1. **For immediate testing**: Run `uv run scripts/ingest_splits.py --dry-run`
+1. **For immediate testing**: Run `uv run scripts/ingest_splits.py --dry-run --report-json artifacts/splits_run.json`
 2. **For production**: Contact EV Analytics for pricing
 3. **Long-term**: Evaluate ROI of paid data vs performance
+
+## Pilot Reliability Commands
+
+Use these during the 2-4 week validation loop:
+
+```bash
+# Track consensus/no-consensus and match coverage for one run
+uv run scripts/ingest_splits.py --dry-run --report-json artifacts/splits_run.json
+
+# Enforce minimum game match rate (example: 50%)
+uv run scripts/ingest_splits.py --min-match-rate 50
+
+# Quantify current enrichment coverage across latest moneyline rows
+uv run scripts/report_split_coverage.py --days 7 --output artifacts/split_coverage.json
+```
 
 ## Environment Configuration
 

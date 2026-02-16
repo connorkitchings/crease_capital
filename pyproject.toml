@@ -1,13 +1,19 @@
 [project]
-name = "vibe-coding-template"
+name = "crease_capital"
 version = "0.1.0"
-description = "A template for Vibe Coding data science projects."
+description = "Sharp NHL market intelligence platform for line movement and betting split analytics."
 authors = [{ name = "Connor Kitchings", email = "connor.kitchings@gmail.com" }]
 requires-python = ">=3.10"
 dependencies = [
     "typer>=0.9.0",
     "rich>=13.0.0",
     "pyperclip>=1.8.2",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.13.0",
+    "psycopg2-binary>=2.9.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
 ]
 
 [project.optional-dependencies]

@@ -1,6 +1,6 @@
-# Implementation Schedule — {{PROJECT_NAME}}
+# Implementation Schedule — Crease Capital
 
-This implementation schedule outlines a structured, week-by-week plan to deliver **{{PROJECT_NAME}}**, a {{TYPE}} project, over approximately **{{DURATION_WEEKS}}**. It assumes a repo-first workflow with AI-assisted development, a small team shaped as **{{TEAM_SIZE_AND_ROLES}}**, and dependencies such as **{{DEPENDENCIES}}** being available on time. Treat this as a living document: update tasks, owners, and dates as the project evolves, and use session logs to capture decisions and deviations from plan.
+This implementation schedule outlines a structured, week-by-week plan to deliver **Crease Capital**, an NHL betting analytics project. It assumes a repo-first workflow with AI-assisted development and should be treated as a living document: update tasks, owners, and dates as execution progresses.
 
 **Status Legend:** ☐ Not Started · ▶ In Progress · ✅ Done · ⚠ Risk/Blocked
 
@@ -15,7 +15,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | Week   | Track     | Task                                                            | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|-----------|-----------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
 | Week 1 | DevEx/CI  | Initialize repo structure and configure basic branching model    | Connor Kitchings       | Repo with base folders and initial CI config committed       | [DoD: Setup]          | ✅ Done       | Base scaffold in place; branch strategy captured in docs     |
-| Week 1 | Docs      | Create front-door docs (README, [Project Brief](./project_brief.md))             | Connor Kitchings       | `README.md` + `docs/project_brief.md` updated for template    | [DoD: Docs]           | ✅ Done       | Project brief completed 2025-11-05                           |
+| Week 1 | Docs      | Create front-door docs (README, [Project Brief](./project_brief.md))             | Connor Kitchings       | `README.md` + project brief aligned to Crease Capital vision  | [DoD: Docs]           | ✅ Done       | Rebranded README completed 2026-02-15                        |
 | Week 1 | Discovery | Clarify problem statement, scope, and non-goals                 | Connor Kitchings       | Updated project brief & charter capturing scope/non-goals    | [DoD: Scope]          | ✅ Done       | See `docs/project_brief.md` & `docs/project_charter.md`       |
 | Week 1 | DevEx/CI  | Set up dev environment and CI stub (lint/test placeholder)      | DevEx Guild            | CI job that runs basic checks on push                        | [DoD: Testing]        | ▶ In Progress | `.github/workflows/ci.yml` ready; validate on next pipeline   |
 | Week 1 | DataOps   | Validate access to core dependencies (APIs, datasets, secrets)   | DataOps Working Group  | “Access check” notebook/log with pass/fail status            | [DoD: Dependencies]   | ☐ Not Started | Pending dependency inventory from stakeholders               |
@@ -27,12 +27,12 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 
 | Week   | Track     | Task                                                            | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|-----------|-----------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
-| Week 2 | DataOps   | Implement ingestion script v1 for core data/API                 | DataOps                | Ingestion script + config for main source                     | [DoD: Data Quality]   | ☐ Not Started | Requires stable source schema            |
-| Week 2 | DataOps   | Define data schema and storage layout (raw/processed zones)     | DataOps                | Schema doc + directory/table layout                           | [DoD: Schema]         | ☐ Not Started | Align with existing data conventions     |
-| Week 2 | DataOps   | Add basic validation checks (schema, ranges, nulls)             | DataOps                | Validation module and sample run report                       | [DoD: Data Quality]   | ☐ Not Started | Integrate with ingestion script          |
-| Week 2 | DevEx/CI  | Wire ingestion into CI-friendly job or manual run script        | DevEx/CI               | Script or CI job that runs ingestion on demand                | [DoD: Automation]     | ☐ Not Started | Coordinate schedule with infra teams     |
-| Week 2 | DevEx/CI  | Capture logs/metrics for ingestion (basic observability)        | DevEx/CI               | Log/metric fields defined and stored                          | [DoD: Monitoring]     | ☐ Not Started | Minimal overhead to start                |
-| Week 2 | Docs      | Close loop with session log (DataOps decisions, schema tradeoffs) | Docs / PM            | Week 2 session log entry with link to schema & ingestion docs | [DoD: Session Log]    | ☐ Not Started | Reference validation and issues          |
+| Week 2 | DataOps   | Implement ingestion script v1 for core data/API                 | DataOps                | Ingestion script + config for main source                     | [DoD: Data Quality]   | ✅ Done       | `scripts/ingest_odds.py` with full pipeline |
+| Week 2 | DataOps   | Define data schema and storage layout (raw/processed zones)     | DataOps                | Schema doc + directory/table layout                           | [DoD: Schema]         | ✅ Done       | `line_snapshots` table + migrations      |
+| Week 2 | DataOps   | Add basic validation checks (schema, ranges, nulls)             | DataOps                | Validation module and sample run report                       | [DoD: Data Quality]   | ✅ Done       | Strict validation in `validators.py`     |
+| Week 2 | DevEx/CI  | Wire ingestion into CI-friendly job or manual run script        | DevEx/CI               | Script or CI job that runs ingestion on demand                | [DoD: Automation]     | ✅ Done       | CLI script ready for cron/Prefect        |
+| Week 2 | DevEx/CI  | Capture logs/metrics for ingestion (basic observability)        | DevEx/CI               | Log/metric fields defined and stored                          | [DoD: Monitoring]     | ✅ Done       | Structured logging + rate limit tracking |
+| Week 2 | Docs      | Close loop with session log (DataOps decisions, schema tradeoffs) | Docs / PM            | Week 2 session log entry with link to schema & ingestion docs | [DoD: Session Log]    | ✅ Done       | 2 ADRs + schema docs + API contract      |
 
 ---
 
@@ -40,11 +40,11 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 
 | Week   | Track        | Task                                                         | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|--------------|--------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
-| Week 3 | Feature Eng  | Build feature table or core transformed dataset v1           | DataOps / Feature Eng  | Reproducible feature table / transformed dataset             | [DoD: Data Quality]   | ☐ Not Started | Inputs: Week 2 ingestion + schema        |
-| Week 3 | Modeling     | Implement baseline model or core business logic v1           | Modeler / Backend      | Baseline implementation with saved outputs                   | [DoD: Modeling]       | ☐ Not Started | Define simple baseline metric            |
-| Week 3 | Modeling     | Run evaluation / QA and capture metrics                      | Modeler / Analyst      | Metrics report (accuracy, latency, or domain metrics)        | [DoD: Evaluation]     | ☐ Not Started | Compare vs naive baseline                |
-| Week 3 | Docs         | Draft model/logic card stub (assumptions, inputs, outputs)   | Docs / PM              | Model/logic card in `docs/models/` or `docs/architecture/`   | [DoD: Docs]           | ☐ Not Started | Include key tradeoffs                    |
-| Week 3 | Docs         | Close loop with session log (baseline results & decisions)   | Docs / PM              | Week 3 session log entry with links to metrics & card        | [DoD: Session Log]    | ☐ Not Started | Note open questions for Week 4           |
+| Week 3 | Feature Eng  | Build feature table or core transformed dataset v1           | DataOps / Feature Eng  | Reproducible feature table / transformed dataset             | [DoD: Data Quality]   | ✅ Done       | `detected_signals` table with RLM context |
+| Week 3 | Modeling     | Implement baseline model or core business logic v1           | Modeler / Backend      | Baseline implementation with saved outputs                   | [DoD: Modeling]       | ✅ Done       | `signal_mvp.py` - Crease Signal detection |
+| Week 3 | Modeling     | Run evaluation / QA and capture metrics                      | Modeler / Analyst      | Metrics report (accuracy, latency, or domain metrics)        | [DoD: Evaluation]     | ✅ Done       | `backtest.py` - Historical signal replay |
+| Week 3 | Docs         | Draft model/logic card stub (assumptions, inputs, outputs)   | Docs / PM              | Model/logic card in `docs/models/` or `docs/architecture/`   | [DoD: Docs]           | ✅ Done       | Vision doc + splits/game results guides  |
+| Week 3 | Docs         | Close loop with session log (baseline results & decisions)   | Docs / PM              | Week 3 session log entry with links to metrics & card        | [DoD: Session Log]    | ✅ Done       | Session log created 2026-02-16           |
 
 ---
 
@@ -53,7 +53,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | Week   | Track     | Task                                                            | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|-----------|-----------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
 | Week 4 | App/UI    | Create CLI or UI stub to expose core functionality              | Frontend / App         | Minimal CLI commands or UI screen wired to sample data        | [DoD: UX]             | ☐ Not Started | Focus on clarity over polish             |
-| Week 4 | App/UI    | Wire live pipeline/logic into CLI/UI (happy-path only)          | Frontend / Backend     | End-to-end flow from input to output in dev environment      | [DoD: Integration]    | ☐ Not Started | Uses Week 3 baseline logic               |
+| Week 4 | App/UI    | Wire live pipeline/logic into CLI/UI (happy-path only)          | Frontend / Backend     | End-to-end flow from input to output in dev environment      | [DoD: Integration]    | ▶ In Progress | Added split-ingestion diagnostics JSON + coverage reporting script; still awaiting stable live consensus windows for pilot metrics |
 | Week 4 | DevEx/CI  | Externalize configuration (env files, config layer)             | DevEx/CI               | Config pattern documented and used by ingestion & logic      | [DoD: Config]         | ☐ Not Started | Avoid secrets in code                    |
 | Week 4 | DevEx/CI  | Implement basic artifact/versioning approach                    | DevEx/CI               | Strategy for tagging releases/artifacts documented            | [DoD: Release Ready]  | ☐ Not Started | Reuse org standards if available         |
 | Week 4 | Docs      | Close loop with session log (UI/product decisions, UX notes)    | Docs / PM              | Week 4 session log entry with links to UI/CLI screenshots    | [DoD: Session Log]    | ☐ Not Started | Capture feedback from early testers      |
@@ -64,7 +64,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 
 | Week   | Track     | Task                                                            | Owner                  | Deliverable                                                   | DoD/Checklist         | Status       | Notes/Dependencies                      |
 |--------|-----------|-----------------------------------------------------------------|------------------------|---------------------------------------------------------------|-----------------------|-------------|------------------------------------------|
-| Week 5 | DevEx/CI  | Expand automated test coverage (unit + key integration paths)   | DevEx/CI               | Test suite covering critical paths with pass/fail indicators | [DoD: Testing]        | ☐ Not Started | Prioritize high-risk code paths          |
+| Week 5 | DevEx/CI  | Expand automated test coverage (unit + key integration paths)   | DevEx/CI               | Test suite covering critical paths with pass/fail indicators | [DoD: Testing]        | ▶ In Progress | Added tests for Covers parser, matchup-consensus fallback, diagnostics metrics, and split coverage reporting |
 | Week 5 | DevEx/CI  | Add monitoring / alert hooks for critical failures              | DevEx/CI               | Monitoring/alerts defined for key jobs or endpoints          | [DoD: Monitoring]     | ☐ Not Started | Integrate with existing tooling          |
 | Week 5 | Modeling  | Run performance/latency pass and optimize bottlenecks           | Modeler / Backend      | Summary of perf issues + implemented fixes                   | [DoD: Performance]    | ☐ Not Started | Include before/after metrics             |
 | Week 5 | Docs      | Complete security/privacy checklist first pass                  | Docs / PM              | Checklist doc with status of each control                    | [DoD: Security]       | ☐ Not Started | Coordinate with org security guidelines  |
@@ -135,6 +135,11 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | Date       | Change                          | Reason                                  | Owner        |
 |------------|---------------------------------|-----------------------------------------|-------------|
 | 2025-01-01 | Initial implementation schedule | Create baseline plan for the project    | Project Lead |
+| 2026-02-15 | Crease Capital bootstrap update | Shifted repository from template to NHL market-intelligence scope | Connor Kitchings |
+| 2026-02-16 | Week 2 DataOps pipeline complete | Implemented ingestion, database schema, validation, and documentation | Connor Kitchings |
+| 2026-02-16 | End-to-end signal validation started | Added Covers splits ingestion path and outcome-aware backtesting metrics | Connor Kitchings |
+| 2026-02-16 | Covers fallback parsing hardened | Added matchups/consensus fallback with redirect handling and parser tests for current Covers behavior | Connor Kitchings |
+| 2026-02-16 | Pilot reliability instrumentation added | Added structured ingest diagnostics, match-rate guardrails, and split coverage reporting to monitor consensus availability windows | Connor Kitchings |
 
 > Add a new row whenever you significantly shift scope, dates, or milestones.
 
@@ -154,13 +159,20 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 
 ### In Progress
 
-- Initialize repo structure and CI stub (Week 1).  
-- Define problem statement, scope, and non-goals.  
-- Validate access to core dependencies (APIs, datasets, secrets).
+- Run repeated pilot cycles of odds + splits ingestion for a 2-4 week window.
+- Validate team/date matching coverage between Covers splits and line snapshots using `scripts/report_split_coverage.py`.
+- Collect first resolved signal metrics (win rate and ROI).
 
 ### Done
 
 - Implementation schedule drafted and committed to `docs/implementation_schedule.md`.
+- Repository bootstrapped to Crease Capital branding and NHL data vision.
+- PostgreSQL database with `line_snapshots` table and Alembic migrations.
+- The Odds API ingestion client with Pydantic models and error handling.
+- Strict validation module with comprehensive business rules.
+- Complete documentation: API keys guide, database setup, ADRs, schema reference.
+- Implemented MVP signal detection and backtest scaffolding.
+- Integrated NHL API game results ingestion and persistence.
 
 ---
 

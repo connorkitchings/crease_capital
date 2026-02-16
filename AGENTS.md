@@ -59,7 +59,7 @@ Load `.agent/skills/start-session/SKILL.md` to:
 
 Load `.agent/skills/end-session/SKILL.md` to:
 1. Create session log in `session_logs/MM-DD-YYYY/N - Title.md`
-2. Run health check: `.agent/workflows/health-check.sh`
+2. Run health check: `.agent/workflows/health-check.md`
 3. Update `docs/implementation_schedule.md` if tasks completed
 4. Propose commit message (don't commit without approval)
 5. Document handoff for next session
@@ -91,7 +91,7 @@ uv run ruff format . && uv run ruff check .
 uv run pytest
 
 # Health check (before commits)
-sh .agent/workflows/health-check.sh
+Follow `.agent/workflows/health-check.md`
 ```
 
 **See `.codex/QUICKSTART.md` for full command reference.**

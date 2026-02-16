@@ -5,7 +5,7 @@
 # For more information, see the Prefect documentation: https://docs.prefect.io/latest/concepts/projects/
 
 # The name of your project
-name: vibe-coding-template
+name: crease_capital
 
 # A list of Prefect deployments for this project
 deployments:

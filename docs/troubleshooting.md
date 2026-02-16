@@ -258,7 +258,7 @@ cat docs/<file>.md | grep -E "\[.*\]\(.*\)"
 
 1. **Always run health check before committing**
    ```bash
-   sh .agent/workflows/health-check.sh
+   Follow `.agent/workflows/health-check.md`
    ```
 
 2. **Create session logs consistently**

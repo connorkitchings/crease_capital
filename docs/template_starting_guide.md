@@ -44,7 +44,7 @@ Answer before coding:
 - How will secrets/configuration be managed outside of the repo?
 
 **Update / Implement**
-- `src/vibe_coding/core/config.py` — Replace placeholder settings with real configuration entries and load paths.
+- `src/crease_capital/core/config.py` — Replace placeholder settings with real configuration entries and load paths.
 - `docs/runbook.md` — Record environment setup, monitoring entry points, and escalation contacts.
 - `docs/security.md` (if applicable) — Document initial secrets handling strategy or required approvals.
 
@@ -58,9 +58,9 @@ Questions to answer:
 - Which baseline model or rule set delivers immediate value?
 
 **Implement**
-- `src/vibe_coding/data/make_dataset.py` & `process_features.py` — Replace logging stubs with ingestion and feature logic.
+- `src/crease_capital/data/make_dataset.py` & `process_features.py` — Replace logging stubs with ingestion and feature logic.
 - `docs/data/contracts.md` & `docs/data/dictionary.md` — Define schemas, freshness, quality expectations.
-- `src/vibe_coding/models/train_model.py`, `predict_model.py`, `evaluate_model.py` — Implement baseline pipeline end to end.
+- `src/crease_capital/models/train_model.py`, `predict_model.py`, `evaluate_model.py` — Implement baseline pipeline end to end.
 - `docs/models/model_card.md` & `docs/models/experiment_plan.md` — Capture goals, metrics, evaluation plan early.
 - `tests/` — Add regression tests for ingestion, feature engineering, and model behavior (update coverage goals).
 
@@ -73,7 +73,7 @@ Questions to answer:
 - Which automation or CI updates are needed beyond the template defaults?
 
 **Update**
-- `src/vibe_coding/api/` or CLI entrypoints — Implement concrete endpoints/commands backed by the new logic.
+- `src/crease_capital/api/` or CLI entrypoints — Implement concrete endpoints/commands backed by the new logic.
 - `docs/workflows/` (feature, deployment, data pipeline) — Tailor playbooks to your operational reality.
 - `.github/workflows/ci.yml` — Validate required jobs (add additional steps/tests as needed).
 - `CHANGELOG.md` — Start capturing project-specific changes from the first customization commit.

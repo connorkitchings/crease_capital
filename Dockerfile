@@ -1,6 +1,6 @@
 # Stage 1: Builder
 # This stage installs all dependencies, including dev dependencies, to create a build environment.
-FROM python:3.11-slim as builder
+FROM python:3.11-slim AS builder
 
 # Install uv, the package manager
 RUN pip install uv
@@ -19,7 +19,7 @@ RUN . .venv/bin/activate && uv sync --all-extras
 
 # Stage 2: Runtime
 # This is the final, lean image for production.
-FROM python:3.11-slim as runtime
+FROM python:3.11-slim AS runtime
 
 # Set the working directory
 WORKDIR /app
@@ -46,4 +46,4 @@ ENV PATH="/app/.venv/bin:$PATH"
 # EXPOSE 8000
 
 # Set a default command to run when the container starts
-CMD ["python", "-c", "print('Welcome to the Vibe Coding container!')"]
+CMD ["python", "-c", "print('Welcome to the Crease Capital container!')"]

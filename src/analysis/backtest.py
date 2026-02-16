@@ -6,12 +6,12 @@ Provides tools to evaluate signal performance on historical data.
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
 from src.analysis.signal_mvp import SignalDetector
-from src.database.models import DetectedSignal, LineSnapshot
+from src.database.models import DetectedSignal, GameResult, LineSnapshot
 
 
 @dataclass
@@ -33,6 +33,15 @@ class BacktestResult:
     # Game coverage
     unique_games: int
 
+    # Outcome evaluation
+    resolved_signals: int
+    unresolved_signals: int
+    wins: int
+    losses: int
+    pushes: int
+    win_rate: float
+    roi_units: float
+
     # Metadata
     parameters: Dict = field(default_factory=dict)
     generated_at: datetime = field(default_factory=datetime.utcnow)
@@ -48,6 +57,13 @@ class BacktestResult:
             "medium_confidence_signals": self.medium_confidence_signals,
             "low_confidence_signals": self.low_confidence_signals,
             "unique_games": self.unique_games,
+            "resolved_signals": self.resolved_signals,
+            "unresolved_signals": self.unresolved_signals,
+            "wins": self.wins,
+            "losses": self.losses,
+            "pushes": self.pushes,
+            "win_rate": self.win_rate,
+            "roi_units": self.roi_units,
             "parameters": self.parameters,
         }
 
@@ -119,7 +135,7 @@ class SignalBacktester:
         print(f"Collected {len(signals)} signals")
 
         # Calculate statistics
-        result = self._calculate_statistics(signals, start_date, end_date)
+        result = self._calculate_statistics(session, signals, start_date, end_date)
 
         return result
 
@@ -273,7 +289,11 @@ class SignalBacktester:
         return previous
 
     def _calculate_statistics(
-        self, signals: List[DetectedSignal], start_date: datetime, end_date: datetime
+        self,
+        session: Session,
+        signals: List[DetectedSignal],
+        start_date: datetime,
+        end_date: datetime,
     ) -> BacktestResult:
         """Calculate backtest statistics."""
         total = len(signals)
@@ -289,6 +309,18 @@ class SignalBacktester:
 
         # Unique games
         unique_games = len(set(s.game_id for s in signals))
+        (
+            resolved,
+            unresolved,
+            wins,
+            losses,
+            pushes,
+            roi_units,
+        ) = self._evaluate_outcomes(session, signals)
+
+        win_rate = 0.0
+        if resolved > 0:
+            win_rate = round((wins / resolved) * 100, 2)
 
         return BacktestResult(
             start_date=start_date,
@@ -298,8 +330,86 @@ class SignalBacktester:
             medium_confidence_signals=medium,
             low_confidence_signals=low,
             unique_games=unique_games,
+            resolved_signals=resolved,
+            unresolved_signals=unresolved,
+            wins=wins,
+            losses=losses,
+            pushes=pushes,
+            win_rate=win_rate,
+            roi_units=float(round(roi_units, 4)),
             parameters=self.parameters,
         )
+
+    def _evaluate_outcomes(
+        self, session: Session, signals: List[DetectedSignal]
+    ) -> Tuple[int, int, int, int, int, Decimal]:
+        """Evaluate signal outcomes against finished game results."""
+        if not signals:
+            return (0, 0, 0, 0, 0, Decimal("0"))
+
+        game_ids = sorted(set(signal.game_id for signal in signals))
+        results = (
+            session.query(GameResult)
+            .filter(GameResult.game_id.in_(game_ids))
+            .order_by(GameResult.fetched_at.desc())
+            .all()
+        )
+
+        results_by_game: Dict[str, GameResult] = {}
+        for result in results:
+            # Keep most recent fetch per game.
+            if result.game_id in results_by_game:
+                continue
+            results_by_game[result.game_id] = result
+
+        return self._compute_outcome_metrics(signals, results_by_game)
+
+    def _compute_outcome_metrics(
+        self, signals: List[DetectedSignal], results_by_game: Dict[str, GameResult]
+    ) -> Tuple[int, int, int, int, int, Decimal]:
+        """Compute W/L/P and ROI metrics using matched game results."""
+        resolved = 0
+        unresolved = 0
+        wins = 0
+        losses = 0
+        pushes = 0
+        roi_units = Decimal("0")
+
+        for signal in signals:
+            result = results_by_game.get(signal.game_id)
+            if not result:
+                unresolved += 1
+                continue
+
+            if result.status != "finished":
+                unresolved += 1
+                continue
+
+            if result.winner not in {"home", "away"}:
+                resolved += 1
+                pushes += 1
+                continue
+
+            resolved += 1
+            if result.winner == signal.outcome_type:
+                wins += 1
+                roi_units += self._unit_profit(Decimal(signal.current_line))
+            elif result.winner in {"home", "away"}:
+                losses += 1
+                roi_units -= Decimal("1")
+            else:
+                pushes += 1
+
+        return resolved, unresolved, wins, losses, pushes, roi_units
+
+    @staticmethod
+    def _unit_profit(american_odds: Decimal) -> Decimal:
+        """Calculate 1-unit win profit for American odds."""
+        if american_odds > 0:
+            return american_odds / Decimal("100")
+        if american_odds < 0:
+            return Decimal("100") / abs(american_odds)
+        return Decimal("0")
 
 
 def format_backtest_report(result: BacktestResult) -> str:
@@ -321,6 +431,11 @@ def format_backtest_report(result: BacktestResult) -> str:
         "Results:",
         f"  Total Signals: {result.total_signals}",
         f"  Unique Games: {result.unique_games}",
+        f"  Resolved Signals: {result.resolved_signals}",
+        f"  Unresolved Signals: {result.unresolved_signals}",
+        f"  Wins/Losses/Pushes: {result.wins}/{result.losses}/{result.pushes}",
+        f"  Win Rate: {result.win_rate:.2f}%",
+        f"  ROI (units): {result.roi_units:+.4f}",
         "",
         "By Confidence:",
     ]

@@ -55,7 +55,7 @@ def get_game_results(start_date: str, end_date: str):
     return results
 ```
 
-**Implementation Status**: ☐ Not Implemented
+**Implementation Status**: ✅ Implemented in `src/ingestion/nhl_api.py` and `scripts/fetch_results.py`
 
 ---
 
@@ -229,7 +229,7 @@ def fetch_with_retry(url, params, max_retries=3):
 ## Next Steps
 
 1. **Immediate**: Document this plan and proceed with Week 3
-2. **Before Week 4**: Implement NHL API integration
+2. **Before Week 4**: Continue running NHL API fetch on daily schedule
 3. **Before Week 5**: Automated daily results fetching
 
 **Note**: Current backtesting shows signal frequency without outcome validation. This is acceptable for MVP - we can add results integration later.

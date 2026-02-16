@@ -187,10 +187,9 @@ def test_get_game_splits_falls_back_to_matchups_consensus(monkeypatch):
                     </article>
                     """
                 )
-            if (
-                url == CoversScraper.COVERS_CONSENSUS_DETAILS_URL
-                and params == {"gameId": "361405"}
-            ):
+            if url == CoversScraper.COVERS_CONSENSUS_DETAILS_URL and params == {
+                "gameId": "361405"
+            }:
                 return FakeResponse(
                     """
                     <div class="covers-CoversConsensus-detailsVisitorLogo">

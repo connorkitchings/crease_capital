@@ -56,6 +56,27 @@ cp .env.example .env
 uv run pytest
 ```
 
+## Signal Validation Flow (Pilot)
+
+Run these in sequence for an end-to-end validation cycle:
+
+```bash
+# 1) Pull current odds and store line snapshots
+uv run scripts/ingest_odds.py
+
+# 2) Enrich latest snapshots with Covers ticket/handle splits
+uv run scripts/ingest_splits.py
+
+# 3) Detect candidate RLM signals
+uv run scripts/detect_signals.py
+
+# 4) Fetch game results (daily after games finish)
+uv run scripts/fetch_results.py --days 7 --finished-only
+
+# 5) Evaluate win rate and ROI for resolved signals
+uv run scripts/backtest_signals.py --days 28
+```
+
 ## Environment Variables
 
 Populate the following in `.env`:
@@ -64,6 +85,9 @@ Populate the following in `.env`:
 - `POSTGRES_DB`
 - `POSTGRES_USER`
 - `POSTGRES_PASSWORD`
+- `COVERS_ENABLED`
+- `COVERS_RATE_LIMIT_SECONDS`
+- `COVERS_TIMEOUT`
 
 ## First Docker Build
 

@@ -29,6 +29,9 @@ class IngestionSettings(BaseSettings):
     # Rate Limiting
     requests_per_month: int = 500  # Free tier
     max_requests_per_day: int = 48  # 30-min polling = 48/day
+    covers_enabled: bool = False
+    covers_rate_limit_seconds: int = 6
+    covers_timeout: int = 30
 
     # Database
     database_url: str = ""

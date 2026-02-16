@@ -207,6 +207,7 @@ def get_ev_analytics_splits(game_id):
 
 **Use Covers scraping**:
 - Implement scraper in `src/ingestion/covers_scraper.py`
+- Run `uv run scripts/ingest_splits.py` to enrich latest `line_snapshots`
 - Cache results aggressively
 - Monitor for failures
 - Document legal limitations
@@ -233,7 +234,7 @@ COVERS_CACHE_TTL=300  # 5 minutes
 
 | Provider | Status | Priority |
 |----------|--------|----------|
-| Covers | ☐ Not Started | High (MVP) |
+| Covers | ▶ In Progress | High (MVP) |
 | EV Analytics | ☐ Not Started | High (Production) |
 | Sports Insights | ☐ Not Started | Low |
 | Action Network | ☐ Not Started | Low |
@@ -242,7 +243,7 @@ COVERS_CACHE_TTL=300  # 5 minutes
 
 ## Next Steps
 
-1. **For immediate testing**: Implement Covers scraper stub
+1. **For immediate testing**: Run `uv run scripts/ingest_splits.py --dry-run`
 2. **For production**: Contact EV Analytics for pricing
 3. **Long-term**: Evaluate ROI of paid data vs performance
 

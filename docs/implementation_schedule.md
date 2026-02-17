@@ -140,6 +140,7 @@ This implementation schedule outlines a structured, week-by-week plan to deliver
 | 2026-02-16 | End-to-end signal validation started | Added Covers splits ingestion path and outcome-aware backtesting metrics | Connor Kitchings |
 | 2026-02-16 | Covers fallback parsing hardened | Added matchups/consensus fallback with redirect handling and parser tests for current Covers behavior | Connor Kitchings |
 | 2026-02-16 | Pilot reliability instrumentation added | Added structured ingest diagnostics, match-rate guardrails, and split coverage reporting to monitor consensus availability windows | Connor Kitchings |
+| 2026-02-17 | Data quality suite implemented | Added automated quality checks (freshness, coverage, anomalies) with CLI and pilot run viewer for monitoring pipeline health | Connor Kitchings |
 
 > Add a new row whenever you significantly shift scope, dates, or milestones.
 
